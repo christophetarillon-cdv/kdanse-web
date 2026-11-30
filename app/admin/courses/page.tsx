@@ -15,6 +15,7 @@ export default function AdminCoursesPage() {
   const [editingDance, setEditingDance] = useState<Dance | null>(null);
   const [danceName, setDanceName] = useState('');
   const [danceOrder, setDanceOrder] = useState(1);
+  const [danceLevelIds, setDanceLevelIds] = useState<string[]>([]);
 
   // Levels
   const [editingLevel, setEditingLevel] = useState<Level | null>(null);
@@ -47,12 +48,13 @@ export default function AdminCoursesPage() {
     }
     try {
       if (editingDance) {
-        await updateDance(editingDance.id, danceName, danceOrder);
+        await updateDance(editingDance.id, danceName, danceOrder, danceLevelIds);
       } else {
-        await createDance(danceName, danceOrder);
+        await createDance(danceName, danceOrder, danceLevelIds);
       }
       setDanceName('');
       setDanceOrder(1);
+      setDanceLevelIds([]);
       setEditingDance(null);
       await loadData();
     } catch (error) {
@@ -65,6 +67,13 @@ export default function AdminCoursesPage() {
     setEditingDance(dance);
     setDanceName(dance.name);
     setDanceOrder(dance.order);
+    setDanceLevelIds(dance.levelIds ?? []);
+  };
+
+  const toggleDanceLevel = (levelId: string) => {
+    setDanceLevelIds((current) =>
+      current.includes(levelId) ? current.filter((id) => id !== levelId) : [...current, levelId]
+    );
   };
 
   const handleDeleteDance = async (id: string) => {
@@ -82,6 +91,7 @@ export default function AdminCoursesPage() {
     setEditingDance(null);
     setDanceName('');
     setDanceOrder(1);
+    setDanceLevelIds([]);
   };
 
   // === LEVELS ===
@@ -173,6 +183,29 @@ export default function AdminCoursesPage() {
                   />
                 </div>
 
+                <div>
+                  <label className="block text-sm font-bold text-gray-900 mb-2">Niveaux proposés</label>
+                  <p className="text-xs text-gray-600 mb-2">
+                    Aucun coché = tous les niveaux sont proposés pour cette danse.
+                  </p>
+                  {levels.length === 0 ? (
+                    <p className="text-sm text-gray-600">Créez d&apos;abord des niveaux.</p>
+                  ) : (
+                    <div className="space-y-2">
+                      {levels.map((level) => (
+                        <label key={level.id} className="flex items-center gap-2 text-sm text-gray-900">
+                          <input
+                            type="checkbox"
+                            checked={danceLevelIds.includes(level.id)}
+                            onChange={() => toggleDanceLevel(level.id)}
+                          />
+                          {level.name}
+                        </label>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
                 <div className="flex gap-2 pt-4">
                   <button
                     onClick={handleSaveDance}
@@ -208,6 +241,12 @@ export default function AdminCoursesPage() {
                       <div>
                         <p className="font-semibold text-sm text-gray-900">{dance.name}</p>
                         <p className="text-xs text-gray-500">Ordre: {dance.order}</p>
+                        <p className="text-xs text-gray-500">
+                          Niveaux :{' '}
+                          {dance.levelIds && dance.levelIds.length > 0
+                            ? levels.filter((l) => dance.levelIds?.includes(l.id)).map((l) => l.name).join(', ')
+                            : 'tous'}
+                        </p>
                       </div>
                       <div className="flex gap-1">
                         <button

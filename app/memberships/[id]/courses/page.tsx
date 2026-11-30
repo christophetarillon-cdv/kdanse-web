@@ -6,6 +6,7 @@ import { doc, getDoc, updateDoc, collection, getDocs, query, orderBy } from 'fir
 import { db } from '@/lib/firebase';
 import { AcquisitionSource, Dance, Level } from '@/types/courses';
 import { getAcquisitionSources } from '@/services/acquisitionSourceService';
+import { levelsForDance } from '@/services/coursesService';
 
 const OTHER_SOURCE = 'autre';
 
@@ -195,7 +196,7 @@ export default function CoursesPage() {
                   className="border-2 border-gray-300 rounded px-4 py-2 text-gray-900 min-w-40"
                 >
                   <option value="">Pas de cours</option>
-                  {levels.map((level) => (
+                  {levelsForDance(dance, levels).map((level) => (
                     <option key={level.id} value={level.id}>
                       {level.name}
                     </option>

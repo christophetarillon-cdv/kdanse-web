@@ -2,6 +2,8 @@ export interface Dance {
   id: string;
   name: string;
   order: number;
+  // Niveaux proposés pour cette danse (vide ou absent = tous les niveaux)
+  levelIds?: string[];
   createdAt: Date;
   updatedAt: Date;
 }

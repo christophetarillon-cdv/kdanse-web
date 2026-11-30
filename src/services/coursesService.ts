@@ -40,11 +40,18 @@ export const getDance = async (danceId: string): Promise<Dance | null> => {
   } as Dance;
 };
 
-export const createDance = async (name: string, order: number): Promise<Dance> => {
+// Niveaux proposés pour une danse : tous les niveaux si aucun n'est défini
+export const levelsForDance = (dance: Dance, levels: Level[]): Level[] => {
+  if (!dance.levelIds || dance.levelIds.length === 0) return levels;
+  return levels.filter((level) => dance.levelIds?.includes(level.id));
+};
+
+export const createDance = async (name: string, order: number, levelIds: string[] = []): Promise<Dance> => {
   const now = new Date();
   const docRef = await addDoc(collection(db, DANCES_COLLECTION), {
     name,
     order,
+    levelIds,
     createdAt: now,
     updatedAt: now,
   });
@@ -52,6 +59,7 @@ export const createDance = async (name: string, order: number): Promise<Dance> =
     id: docRef.id,
     name,
     order,
+    levelIds,
     createdAt: now,
     updatedAt: now,
   };
@@ -60,12 +68,15 @@ export const createDance = async (name: string, order: number): Promise<Dance> =
 export const updateDance = async (
   danceId: string,
   name: string,
-  order: number
+  order: number,
+  levelIds?: string[]
 ): Promise<void> => {
   const docRef = doc(db, DANCES_COLLECTION, danceId);
   await updateDoc(docRef, {
     name,
     order,
+    // Ne modifie les niveaux proposés que si l'appelant les fournit
+    ...(levelIds !== undefined ? { levelIds } : {}),
     updatedAt: new Date(),
   });
 };

@@ -6,7 +6,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { doc, getDoc, DocumentData } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { useAuth } from '@/hooks/useAuth';
-import { getDances, getLevels } from '@/services/coursesService';
+import { getDances, getLevels, levelsForDance } from '@/services/coursesService';
 import { getDiscountCode } from '@/services/discountCodeService';
 import { updateMembershipDetails, Snapshot } from '@/services/membershipAdminService';
 import { calculateItemPrice, priceBreakdownOf } from '@/services/cartService';
@@ -516,7 +516,7 @@ export default function EditMembershipPage() {
                     className={inputClass}
                   >
                     <option value="">Pas de cours</option>
-                    {levels.map((level) => (
+                    {levelsForDance(dance, levels).map((level) => (
                       <option key={level.id} value={level.id}>
                         {level.name}
                       </option>

@@ -7,7 +7,7 @@ import { collection, getDocs, DocumentData } from 'firebase/firestore';
 import { getFunctions, httpsCallable } from 'firebase/functions';
 import app, { db } from '@/lib/firebase';
 import { useAuth } from '@/hooks/useAuth';
-import { getDances, getLevels } from '@/services/coursesService';
+import { getDances, getLevels, levelsForDance } from '@/services/coursesService';
 import { createAdminMembership, Snapshot } from '@/services/membershipAdminService';
 import { createPaymentPlan } from '@/services/paymentPlanService';
 import { calculateItemPrice } from '@/services/cartService';
@@ -561,7 +561,7 @@ export default function NewAdminMembershipPage() {
                     <span className="text-gray-900">{dance.name}</span>
                     <select value={selections[i]?.[dance.id] ?? ''} onChange={(e) => setSelection(i, dance.id, e.target.value)} className={inputClass}>
                       <option value="">Pas de cours</option>
-                      {levels.map((level) => (
+                      {levelsForDance(dance, levels).map((level) => (
                         <option key={level.id} value={level.id}>
                           {level.name}
                         </option>
