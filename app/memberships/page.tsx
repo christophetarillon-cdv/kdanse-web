@@ -131,10 +131,11 @@ export default function MembershipsPage() {
         const levelId = courses[dance.id];
         if (!levelId) return null;
         const levelName = getLevelName(levelId);
+        // Niveau supprimé entre-temps : on ne l'affiche pas
+        if (!levelName) return null;
         return `${dance.name} (${levelName})`;
       })
       .filter(Boolean)
-      .slice(0, 2)
       .join(', ');
 
     return summary || 'Aucun cours sélectionné';

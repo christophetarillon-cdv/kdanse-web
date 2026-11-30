@@ -83,6 +83,15 @@ export default function CoursesPage() {
         ...d.data(),
       } as Level));
       setLevels(levelsData);
+
+      // Recharger les cours déjà enregistrés pour chaque danseur (pour « Modifier les cours »)
+      const storedSelections = await Promise.all(
+        dancersData.map(async (_: unknown, i: number) => {
+          const snap = await getDoc(doc(db, 'membershipCourses', `${membershipId}_dancer_${i}`));
+          return (snap.data()?.courses ?? {}) as CourseSelection;
+        })
+      );
+      setSelections(storedSelections);
     } catch (error) {
       console.error('Error loading data:', error);
       alert('Erreur lors du chargement');
